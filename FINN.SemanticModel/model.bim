@@ -1,0 +1,90 @@
+{
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "tables": [
+      {
+        "name": "FINN",
+        "columns": [
+          {
+            "name": "Depth",
+            "dataType": "int64",
+            "sourceColumn": "Depth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Rank",
+            "dataType": "int64",
+            "sourceColumn": "Rank",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Outcome",
+            "dataType": "string",
+            "sourceColumn": "Outcome",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "N",
+            "dataType": "int64",
+            "sourceColumn": "N",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Search impressions",
+            "expression": "SUM(FINN[N])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Clicks with verified rank",
+            "expression": "CALCULATE(SUM(FINN[N]), FINN[Outcome] = \"Ranked\")",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Top 3 share of ranked clicks",
+            "expression": "DIVIDE(CALCULATE([Clicks with verified rank], FINN[Rank] >= 1 && FINN[Rank] <= 3), CALCULATE([Clicks with verified rank], REMOVEFILTERS(FINN[Rank])))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Click share by rank",
+            "expression": "DIVIDE([Clicks with verified rank], CALCULATE([Clicks with verified rank], REMOVEFILTERS(FINN[Rank])))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "No-click share in sample",
+            "expression": "DIVIDE(CALCULATE(SUM(FINN[N]), FINN[Outcome] = \"NoClick\"), [Search impressions])",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Clicks with unresolved rank",
+            "expression": "CALCULATE(SUM(FINN[N]), FINN[Outcome] = \"Unresolved\")",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Clicks per visible impression",
+            "expression": "VAR R = SELECTEDVALUE(FINN[Rank]) RETURN IF(R > 0, DIVIDE([Clicks with verified rank], CALCULATE([Search impressions], REMOVEFILTERS(FINN[Rank]), KEEPFILTERS(FINN[Depth] >= R))))",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Impressions reaching position",
+            "expression": "VAR R = SELECTEDVALUE(FINN[Rank]) RETURN IF(R > 0, CALCULATE([Search impressions], REMOVEFILTERS(FINN[Rank]), KEEPFILTERS(FINN[Depth] >= R)))",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FINN",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let Rows = Json.Document(Binary.Decompress(Binary.FromText(\"bZi9rh03DITf5danWFL/dfoUAVwZLoLERWDDBhIgz59dkQpmyNN+kKjRUNKS+/mzvK7Xx68/f/n+1x/fPl4625fXzeT18dvvP759/fNGV72R0rBa+2Y4rLWNFNAoNyo0s8i1Gc6cutGbmSWiympL3wyDrbYRBpO1EQarNqoielQ0ii/l2gziSzME8aUbgvhS50YVJxpqiMaNOi/Z22a45Owb4ZYuG4VLjrkRLrnWRrjkko16jDU4v30jEDHqJqChyyYgodoYUNCMgICmm8D6zZYfYdYMB24jCYtNFNRkExDU+iYgaOd9kiCbFQVNFFRtzIQxj9krnOyNQGJZm4DEatNAos+KEhdJtDggcZ+4hRL3TVgosVrkFSLLlVXfDGVPQ6C7qCFM9jAEyks11IKsG/U8Ef29DKF6XxHlF5d6xWH8hhVnuKVhCK9QN4SvQjGEW7oMwZZ0GsIrtAzFfNwItqQuYuVYuCXLyM1SSvgNLs2YxDTRG2w6lI5cNYRnzlGLOVHcpilT2mYxhNt0XSuPom0uZ/JmnMbU8UfElqCPyDSCz3I1BDtfRvCJFEP4RHZDmF81BBsXRzNFx/RerhP27dFx21KcaRYm9MQ/LHwCL2OSh6Vo9Am0RekTaI5VMsMn9rDNSl74vBlNrGjGCYVmHBHkhjrTvCVy48Srcdn4ETeGRYIY0qikpdNC33AnyZ+G/gwjI02beVqyp7E9h6E9Hk3eiJesXtJhv1mLbscaxFg6Uz2fKa5BHNU8EZechsCzXRTeKF2wni5YR9OckGfVmeRhoN410IFyEWTZYSnnN8Oa4UFcQw1DEk8nFVHLSMwbFVEeqEVVVEUVIyPKHGigR1o5EjmoziTNlCwdHayOqOx11oL3g/w7YgU2sN3iMtCkzWwqFYLTSDSVCkEf09KYmNSZbjIVgkfRCl5NstTnCbVVzjRmY5KnLjQfyvnmUE429YwbaU8SrxXXstNQvEIrHV2qZbuRGg4E1bIeObpMtazHyRJXGoMmH9GSR2nIzspP5SKLzygsZR31vGLWLvHW3Si8W8qF+E6gXtFzpTp8GAmeK1XhzUhQrlf8RukVPVeqwD3O4u1qqL8dSVotev6grBs9PxNbXrHnFUdSKlm8rLSiXkEXNw/dkIRQkrJAnYOT8L4o9Q3VSE+R406oaShGVloLs6COJCNNkjALvl48+Q9qGfVgplAWzoozbRmzIO5mPDDc2+yXSzVdBmptmpGYBmpsPHZLs3oaE9NATU03stIY+nAeJsEC7mgOirdB821QysMJ34PpmvOglIcTayWk8S4rpcZ1aVRfcr2oJV0aaseKkZIi1URaEFBStqgVG0biuaNOzElsxLSkKke5D/ONxCrnQfHNLZSsMyre95KfrpKTVShZ6m7GZBVK1kHxpbpRVM89pDiLia/ptlEH6SSe2ZryR+2jk5FmRQuoeXSS8lfzZePO8UwswU3uG0+srDx+7h8U81fT5/5B8cmulD+PpfHOVMrfQdilOIqnj5te+1tu8NOPv7/+8/P7v9sOMRx/uig1w/t3kFIzXHwR/GM+DcV/Y9rSTyOlfvig+G9MqSHeP7OUG+L9O065IT5rYtb1zC15Ccy7HjuwWvLNY+bLmTveaJlvtKy8W8z+/+xdHjTHwwOw/+g9jH9TfvkP\", BinaryEncoding.Base64), Compression.Deflate)), Result = Table.FromRows(Rows, type table [Depth=Int64.Type, Rank=Int64.Type, Outcome=text, N=Int64.Type]) in Result"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
